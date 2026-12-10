@@ -24,6 +24,21 @@ python3 -m unittest
 正常样例首条结果为 `W-EYE`。异常样例命令报告结构化输入错误。
 可在已配置 pytest 的测试环境中运行 `pytest -q`。
 
+## 开班验课单（剑杆短练 / 喷气基础练与师傅派工）
+
+`app/lesson_sheet.py` 实现开班前的验课单：剑杆机验 10 分钟短练（99 次同项重复），喷气机验 15 分钟基础练（1 次，草案查不到则照实留空）。单头按“机型×课种”报清两种机型各过几种，同机型全部符合预期才算过；100 条验课逐条持久化查到的课程。标准夹具结论为**带课师傅派往喷气机组**——签发时纸课卡签收栏空且联系不上机旁，喷气机“无卡只有师傅到场才能开练”，派错去剑杆会耽误喷气机基础练整组开班（剑杆则错过本班唯一现场考评，短练仍可自行开练）。
+
+```sh
+python3 -m app sheet-demo                      # 一键跑通：验课→签发→同键重试→喷气机旁补签→再查卡已送达→8并发p95
+python3 -m app verify-sheet                    # 只生成标准班验课单（也可传 JSON 规格或 -）
+python3 -m app issue-sheet examples/verification-spec.json --key shift-20261210-am
+python3 -m app sign-card examples/verification-card-sign.json
+python3 -m app get-sheet YS-20261210-AM-01
+python3 -m pytest tests/test_lesson_sheet.py -q
+```
+
+HTTP 新增 `POST /v1/verification`、`POST /v1/verification/issue`（带 `Idempotency-Key`）、`GET /v1/verification/sheets/{id}`、`POST /v1/verification/card-sign`，字段与口径见 [HTTP 字段](docs/http.md) 和 [验课单说明](docs/verification.md)；交付单据见仓库根目录 [`验课单.md`](验课单.md) 与 [`examples/verification-sheet.json`](examples/verification-sheet.json)。1500 门已停课练习连同在验，8 班组并发查单 p95 硬阈值 200ms（实测约 10ms）。
+
 ## 业务流程
 
 - 08:00 教务发出 v1 带历史分钟的资质清单。
@@ -66,14 +81,19 @@ app/                  Python 应用入口、命令和 HTTP 服务
   mutations.py        在同一事务内执行领域操作和重新发布
   feedback.py        曝光与反馈登记
   journal.py         幂等回执和审计事件
+  lesson_sheet.py    验课单：100次验课归并、机型过种统计、师傅派工决定、卡签收与并发性能
+  verification.py     验课单业务词汇别名入口（同一实现）
   domain/            本业务查询、写入规则与演示数据
     contracts.py    项目约定、演示数据和可用操作
     engine.py       在线检索、推荐或答案选择
     workflow.py     业务变更校验及生成记录变更
     snapshot.py      查询和写入共用的业务规则
 tests/               unittest 业务规则、并发、发布与端到端测试
-examples/            正常查询、异常查询和上线操作 JSON
-docs/                HTTP 合约和发布运行说明
+  test_lesson_sheet.py 验课单归并/派工/幂等/补签/8并发p95/HTTP/CLI
+examples/            正常查询、异常查询、上线操作与验课单规格/单据/补签 JSON
+  verification-sheet.json 补签后标准班最终验课单（机器可读，含100条台账）
+验课单.md            标准班已签发验课单（中文单据，含100行台账与派工决定）
+docs/                HTTP 合约、发布运行说明与验课单说明 verification.md
 Dockerfile           固定到 Python 3.11.2 的基础镜像
 compose.yaml         API 服务和 SQLite 命名卷
 requirements.txt     空依赖清单

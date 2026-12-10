@@ -1,4 +1,4 @@
-VERSION = 1
+VERSION = 2
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS documents (
@@ -79,4 +79,56 @@ CREATE TABLE IF NOT EXISTS responses (
 CREATE INDEX IF NOT EXISTS changes_by_document ON changes(document_id, change_no DESC);
 CREATE INDEX IF NOT EXISTS impression_actor ON impressions(actor, generation);
 CREATE INDEX IF NOT EXISTS journal_generation ON journal(generation, event DESC);
+CREATE TABLE IF NOT EXISTS lesson_sheets (
+    sheet_id TEXT PRIMARY KEY,
+    shift_id TEXT NOT NULL,
+    title TEXT NOT NULL,
+    status TEXT NOT NULL CHECK(status IN ('issued')),
+    payload TEXT NOT NULL,
+    decision_target TEXT NOT NULL,
+    issue_actor TEXT NOT NULL,
+    issue_key TEXT NOT NULL,
+    dispatch_id TEXT NOT NULL,
+    card_state TEXT NOT NULL DEFAULT 'unsigned',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    issued_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS lesson_sheet_checks (
+    sheet_id TEXT NOT NULL REFERENCES lesson_sheets(sheet_id) ON DELETE CASCADE,
+    seq INTEGER NOT NULL,
+    check_id TEXT NOT NULL,
+    machine TEXT NOT NULL,
+    drill TEXT NOT NULL,
+    expected_minutes INTEGER NOT NULL,
+    match_ok INTEGER NOT NULL CHECK(match_ok IN (0,1)),
+    resolved_course_id TEXT,
+    resolution TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '{}',
+    PRIMARY KEY (sheet_id, seq),
+    UNIQUE (sheet_id, check_id)
+);
+CREATE TABLE IF NOT EXISTS lesson_dispatches (
+    dispatch_id TEXT PRIMARY KEY,
+    sheet_id TEXT NOT NULL UNIQUE REFERENCES lesson_sheets(sheet_id),
+    master_id TEXT NOT NULL,
+    target_machine TEXT NOT NULL,
+    target_group TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'issued',
+    actor TEXT NOT NULL,
+    idem_key TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS lesson_card_receipts (
+    sheet_id TEXT PRIMARY KEY REFERENCES lesson_sheets(sheet_id) ON DELETE CASCADE,
+    receipt_status TEXT NOT NULL,
+    delivered INTEGER NOT NULL CHECK(delivered IN (0,1)),
+    signer TEXT,
+    location TEXT,
+    signed_at TEXT,
+    events TEXT NOT NULL DEFAULT '[]',
+    updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS lesson_checks_sheet ON lesson_sheet_checks(sheet_id, seq);
+CREATE INDEX IF NOT EXISTS lesson_sheets_shift ON lesson_sheets(shift_id);
+CREATE INDEX IF NOT EXISTS lesson_card_status ON lesson_card_receipts(receipt_status);
 """

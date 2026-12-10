@@ -40,4 +40,23 @@ def parser():
     serve.add_argument("--host", default="127.0.0.1")
     serve.add_argument("--port", default=8000, type=int)
     serve.add_argument("--seed", action="store_true")
+    sheet_demo = commands.add_parser("sheet-demo",
+                                    help="Run the full 验课单 scenario end to end "
+                                         "(100 checks, 1500 suspended courses, idempotent "
+                                         "issue/retry, late card signature, concurrency SLA)")
+    sheet_verify = commands.add_parser("verify-sheet",
+                                       help="Build the verification sheet and dispatch decision "
+                                            "from a JSON spec (omit input for the canonical shift)")
+    sheet_verify.add_argument("input", nargs="?",
+                              help="JSON spec file, '-' for stdin; omitted uses the canonical fixture")
+    sheet_issue = commands.add_parser("issue-sheet",
+                                       help="Issue the 验课单 with an idempotency key; "
+                                            "retry with the same key returns the original sheet")
+    sheet_issue.add_argument("input")
+    sheet_issue.add_argument("--key", required=True, help="Retry key, unique per actor")
+    sheet_get = commands.add_parser("get-sheet", help="Read a stored 验课单 with live card receipt")
+    sheet_get.add_argument("sheet_id")
+    sheet_sign = commands.add_parser("sign-card",
+                                     help="Record a paper course-card signature or late supplement")
+    sheet_sign.add_argument("input")
     return root

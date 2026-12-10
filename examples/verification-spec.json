@@ -1,0 +1,30 @@
+{
+  "sheet_id": "YS-20261210-AM-01",
+  "shift_id": "SHIFT-20261210-AM",
+  "shift_label": "2026-12-10 早班（开班前验课）",
+  "suspended_courses": 1500,
+  "dispatch_id": "DP-20261210-AIRJET-01",
+  "master": {
+    "master_id": "MASTER-01",
+    "title": "当班带课师傅"
+  },
+  "card_observation": {
+    "receipt_status": "unsigned",
+    "sign_column": "empty",
+    "deliverer_in_workshop": true,
+    "machine_reachable": false,
+    "known_possible_states": [
+      "card_at_machine_unsigned_till_after_class",
+      "card_still_with_deliverer"
+    ],
+    "events": [
+      {
+        "event_id": "CARD-EVT-ENTER",
+        "at": "08:02",
+        "event": "deliverer_entered_workshop",
+        "detail": "送卡人进了车间，签收栏还空着；机旁暂时联系不上。"
+      }
+    ]
+  },
+  "checks": "canonical"
+}

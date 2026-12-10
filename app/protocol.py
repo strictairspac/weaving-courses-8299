@@ -55,6 +55,11 @@ def dispatch_get(service, actor, path, query):
         return {"events": service.events(actor, query_integer(query, "after", 0))}
     if path == "/v1/measurements":
         return service.measurements(actor, query_integer(query, "generation"))
+    if path.startswith("/v1/verification/sheets/"):
+        sheet_id = path[len("/v1/verification/sheets/"):]
+        if not sheet_id or "/" in sheet_id:
+            raise Missing("No such endpoint")
+        return service.get_lesson_sheet(actor, sheet_id)
     raise Missing("No such endpoint")
 
 
@@ -65,6 +70,12 @@ def dispatch_post(service, actor, path, payload, key):
         return service.preview(actor, payload)
     if path == "/v1/feedback":
         return service.add_feedback(actor, payload)
+    if path == "/v1/verification":
+        return service.verify_lesson_sheet(actor, payload)
+    if path == "/v1/verification/issue":
+        return service.issue_lesson_sheet(actor, payload, key)
+    if path == "/v1/verification/card-sign":
+        return service.sign_lesson_card(actor, payload)
     commands = {"ingest", "stage", "publish", "rollback", "operate"}
     prefix = "/v1/"
     if path.startswith(prefix) and path[len(prefix):] in commands:
