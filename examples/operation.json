@@ -1,0 +1,22 @@
+{
+  "command": "ingest_skill_features",
+  "payload": {
+    "actor": "demo-viewer",
+    "version": 2,
+    "serial": 5,
+    "observed": 105,
+    "practice_seconds": [
+      {
+        "id": "coach-131",
+        "seconds": 2100
+      }
+    ],
+    "permissions": {
+      "rapier": 1
+    },
+    "practice_needs": {
+      "thread": 9
+    }
+  },
+  "expected_generation": 1
+}
